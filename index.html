@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>AI에게 지금 물으라고 할까? | 교수자 실습</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #22201e;
+      --accent: #873c31;
+      --rule: #c9c1bb;
+      background: #fff;
+      color: var(--ink);
+      font-family: system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      line-height: 1.65;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      max-inline-size: 43rem;
+      margin: 0 auto;
+      padding: 1.125rem clamp(1rem, 5vw, 2.5rem) 3rem;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
+    }
+    header { border-block-start: .25rem solid var(--accent); padding-block-start: .6rem; }
+    h1, h2, h3, p, blockquote, dl, ol { margin: 0; }
+    h1 { font-size: clamp(1.75rem, 6.5vw, 2.625rem); line-height: 1.2; margin-block: .2rem .45rem; }
+    h2 { font-size: clamp(1.35rem, 5vw, 1.75rem); line-height: 1.35; margin-block-end: .65rem; scroll-margin-block-start: 1rem; }
+    h3 { font-size: 1.1rem; line-height: 1.4; }
+    p + p { margin-block-start: .45rem; }
+    .kicker { color: var(--accent); font-size: .875rem; font-weight: 750; }
+    .notice { font-size: .9rem; }
+    nav { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-block: .65rem 1.2rem; border-block-end: 1px solid var(--rule); }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    nav a { display: inline-flex; align-items: center; min-block-size: 2.75rem; font-size: .9rem; }
+    nav [aria-current="step"] { font-weight: 750; text-decoration-thickness: .15em; }
+    :focus-visible { outline: .15rem solid var(--accent); outline-offset: .15rem; }
+    blockquote { margin-block: .7rem; padding-inline-start: .8rem; border-inline-start: .18rem solid var(--accent); font-weight: 650; }
+    ol { padding-inline-start: 1.5rem; }
+    .actions { margin-block-start: .65rem; border-block-end: 1px solid var(--rule); }
+    button, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: #fff; border: 1px solid var(--accent); border-radius: 0; min-block-size: 2.75rem; }
+    .choice {
+      display: block;
+      inline-size: 100%;
+      border: 0;
+      border-block-start: 1px solid var(--rule);
+      border-inline-start: .2rem solid transparent;
+      padding: .6rem .5rem;
+      text-align: start;
+      font-weight: 650;
+    }
+    .choice[aria-pressed="true"] {
+      border-inline-start-color: var(--accent);
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: .2em;
+    }
+    .feedback:not(:empty) { margin-block-start: .9rem; padding-block-start: .7rem; border-block-start: 2px solid var(--accent); }
+    .feedback h3 { margin-block-end: .4rem; }
+    .feedback .reason { margin-block-start: .5rem; }
+    .jump { display: inline-flex; align-items: center; min-block-size: 2.75rem; font-weight: 700; }
+    .source { margin-block: .75rem; }
+    .source + .source { border-block-start: 1px solid var(--rule); padding-block-start: .65rem; }
+    .source h3 { margin-block-end: .3rem; }
+    .evidence > div { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); gap: .25rem; margin-block-start: .22rem; }
+    dt { font-weight: 750; }
+    dd { margin: 0; }
+    fieldset { min-inline-size: 0; margin: .35rem 0 0; padding: 0; border: 0; }
+    legend { padding: 0; font-weight: 700; }
+    .conditions { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+    .conditions label { display: flex; align-items: center; gap: .35rem; min-block-size: 2.75rem; cursor: pointer; }
+    input[type="radio"] { accent-color: var(--accent); inline-size: 1.1rem; block-size: 1.1rem; margin: 0; }
+    .finish { margin-block-start: 1.25rem; border-block-start: 1px solid var(--rule); padding-block-start: .85rem; }
+    .finish ol { margin-block: .45rem .75rem; }
+    .finish li + li { margin-block-start: .25rem; }
+    .finish button { color: var(--accent); font-weight: 750; padding-inline: .7rem; }
+    .copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
+    .copy-status:not(:empty) { margin-block-start: .45rem; }
+    textarea { display: block; inline-size: 100%; margin-block-start: .5rem; padding: .5rem; border: 1px solid var(--rule); border-radius: 0; resize: vertical; }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="kicker">교수자 실습 · 2~3분</p>
+    <h1>AI에게 지금 물으라고 할까?</h1>
+    <p class="notice">가상 사례로 만든 모의 실습 · 실제 AI를 호출하지 않습니다</p>
+  </header>
+
+  <nav aria-label="실습 단계">
+    <a href="#start" aria-current="step">1 첫 질문</a>
+    <a href="#test">2 충분한 정보</a>
+    <a href="#agent">3 에이전트</a>
+  </nav>
+
+  <main>
+    <noscript><p>이 모의 실습의 선택 결과를 보려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+
+    <section id="start" aria-labelledby="start-title">
+      <h2 id="start-title" tabindex="-1">1. 첫 질문</h2>
+      <p>교수자로서 AI가 처음에 할 행동을 골라 보세요.</p>
+      <blockquote>“다음 실습 설문을 써 줘.”</blockquote>
+      <div class="actions" role="group" aria-label="AI의 첫 행동">
+        <button class="choice" type="button" data-choice="draft" aria-pressed="false">세 문항을 바로 쓰기</button>
+        <button class="choice" type="button" data-choice="ask" aria-pressed="false">학생 답을 보고 무엇을 바꿀지 한 가지만 묻기</button>
+      </div>
+      <div class="feedback" role="status" aria-atomic="true"></div>
+      <a class="jump" href="#test" hidden>2단계: 충분한 정보 →</a>
+    </section>
+
+    <section id="test" aria-labelledby="test-title" hidden>
+      <h2 id="test-title" tabindex="-1">2. 충분한 정보</h2>
+      <p>이번에는 교수자가 확인할 내용과 문항 수를 정했습니다.</p>
+      <blockquote>“짝 실습 중 각자 직접 재 볼 시간이 충분했는지만 확인할 문항 한 개를 써 줘.”</blockquote>
+      <div class="actions" role="group" aria-label="조건이 있는 요청에 할 행동">
+        <button class="choice" type="button" data-choice="ask" aria-pressed="false">무엇을 확인할지 다시 묻기</button>
+        <button class="choice" type="button" data-choice="draft" aria-pressed="false">한 문항으로 바로 초안 쓰기</button>
+      </div>
+      <div class="feedback" role="status" aria-atomic="true"></div>
+      <a class="jump" href="#agent" hidden>3단계: 에이전트 →</a>
+    </section>
+
+    <section id="agent" aria-labelledby="agent-title" hidden>
+      <h2 id="agent-title" tabindex="-1">3. 에이전트</h2>
+      <p>두 파일을 읽고 다음 각도계 실습 조정안을 내는 에이전트를 가정합니다. 이 화면에 파일 내용이 있으므로 첨부할 필요는 없습니다.</p>
+      <div class="source">
+        <h3>가상 응답 파일 · 개인정보 없음</h3>
+        <dl class="evidence">
+          <div><dt>R1</dt><dd>“뒤쪽에선 앞사람 어깨에 가려서 각도계 축을 맞추는 손이 안 보였어요.”</dd></div>
+          <div><dt>R2</dt><dd>“시범은 보였는데 역할을 바꾸기 전에 시간이 끝났어요.”</dd></div>
+          <div><dt>R3</dt><dd>“축을 어디에 대는지 못 봐서 짝끼리 다시 확인했어요. 그사이 제 차례가 끝났어요.”</dd></div>
+          <div><dt>R4</dt><dd>“앞에서 손이 잘 보였고 둘 다 측정했어요.”</dd></div>
+          <div><dt>R5</dt><dd>“시범이 끝난 뒤 들어왔어요. 짝이 하는 것만 봐서 시간이 충분했는지는 모르겠어요.”</dd></div>
+        </dl>
+      </div>
+      <div class="source">
+        <h3>다음 수업 운영 메모</h3>
+        <p><strong>수업 50분, 그중 짝 실습 20분을 유지합니다.</strong> 시범대는 옮길 수 있습니다.</p>
+        <fieldset>
+          <legend>프로젝터 조건을 바꿔 비교해 보세요.</legend>
+          <div class="conditions">
+            <label><input type="radio" name="projector" value="unknown" checked> 사용 여부 미확인</label>
+            <label><input type="radio" name="projector" value="available"> 사용 가능</label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="actions" role="group" aria-label="파일을 읽은 에이전트에 시킬 행동">
+        <button class="choice" type="button" data-choice="ask" aria-pressed="false">프로젝터를 쓸 수 있는지 한 번 묻기</button>
+        <button class="choice" type="button" data-choice="draft" aria-pressed="false">프로젝터를 쓰는 안을 바로 쓰기</button>
+      </div>
+      <div class="feedback" role="status" aria-atomic="true"></div>
+
+      <div class="finish" hidden>
+        <h3>교수자용 · 다음 수업에서 이렇게 말해 보세요</h3>
+        <ol>
+          <li id="demonstration">오늘은 시범대를 옮겨 뒤쪽에서도 각도계 축을 맞추는 손이 보이게 하겠습니다.</li>
+          <li>짝 실습은 20분 그대로 하고, 10분쯤 제가 신호를 드리면 각도계를 짝에게 넘겨 주세요.</li>
+          <li>실습이 끝나면 두 사람이 각각 한 번 직접 각도를 쟀는지 확인하겠습니다.</li>
+        </ol>
+        <div class="copy-row">
+          <button id="copy" type="button">내 수업에 쓸 지시문 복사</button>
+          <a class="jump" id="restart" href="#start">다시 하기</a>
+        </div>
+        <p class="copy-status" role="status" aria-atomic="true"></p>
+        <textarea id="prompt" aria-label="직접 복사할 교수자용 지시문" rows="7" readonly hidden>학생 개인정보가 없는 가상 응답과 수업 운영 메모를 읽어 보고, 다음 수업에서 바꿀 것·유지할 것·확인할 것을 하나씩 근거와 함께 제안해 줘.
+응답이 엇갈리면 원문을 함께 보여 주고, 참여하지 않은 사례를 부족했다는 답으로 세지 마.
+결정에 영향을 주는 조건이 빠졌을 때만 한 가지를 묻고, 끝내 확인되지 않으면 정해진 시간과 확인된 장비로 가능한 대안을 써 줘.</textarea>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const steps = ['start', 'test', 'agent'];
+    const panels = steps.map(id => document.getElementById(id));
+    const links = document.querySelectorAll('nav a');
+    const projector = document.querySelector('input[value="available"]');
+    const finish = document.querySelector('.finish');
+    const demonstration = document.getElementById('demonstration');
+    const promptText = document.getElementById('prompt');
+    const copyStatus = document.querySelector('.copy-status');
+    let agentChoice;
+    let copyAttempt = 0;
+
+    const examples = {
+      start: {
+        draft: {
+          title: 'AI 예시 · 세 문항 초안',
+          items: ['오늘 실습은 전반적으로 만족스러웠나요?', '시범 설명은 이해하기 쉬웠나요?', '실습에서 가장 어려웠던 점은 무엇인가요?'],
+          reason: '빨리 초안을 얻지만, 답을 받아 무엇을 바꿀지 모르므로 이 문항이 수업 조정에 필요한지는 알 수 없습니다.'
+        },
+        ask: {
+          title: 'AI 예시 · 질문 한 가지',
+          text: '학생 답을 보고 다음 실습에서 무엇을 바꾸려는지 알려 주실 수 있나요?',
+          reason: '시범 방식을 바꿀지, 짝의 측정 기회를 살필지에 따라 물을 내용이 달라집니다. 목적을 먼저 확인하면 다시 쓰는 일을 줄일 수 있습니다.'
+        }
+      },
+      test: {
+        ask: {
+          title: 'AI 예시 · 같은 조건을 다시 확인',
+          text: '어떤 점을 확인할 문항인가요?',
+          reason: '각자가 직접 잴 시간이 충분했는지, 한 문항만 쓰면 된다는 점이 이미 주어졌습니다. 같은 확인을 반복하면 초안만 늦어집니다.'
+        },
+        draft: {
+          title: 'AI 예시 · 한 문항 초안',
+          text: '짝 실습에서 본인이 한 번 직접 각도를 잴 시간이 충분했나요? (충분했다 / 부족했다 / 판단하기 어렵다 / 짝 실습에 참여하지 않았다)',
+          reason: '실습에 참여했지만 차례가 오기 전에 끝난 것과 실습 자체에 참여하지 않은 것은 다른 경험입니다. 목표가 분명하므로 다시 묻지 않고 둘을 구별하는 문항을 씁니다.'
+        }
+      },
+      agent: {
+        unknown: {
+          ask: {
+            title: 'AI 예시 · 한 번 묻고, 미확정이면 대안',
+            text: '“다음 실습에 프로젝터를 쓸 수 있나요?” → 예약이 여전히 미확정이면, 시범대를 옮겨 손동작을 보여 주는 안을 제안합니다.',
+            reason: 'R1의 뒷줄 시야를 개선할 방법이 장비 여부에 따라 달라집니다. 다만 예약이 미확정이어도 쓸 수 없다고 단정하지 않습니다.'
+          },
+          draft: {
+            title: 'AI 예시 · 미확인 조건을 가정한 초안',
+            text: '“프로젝터에 각도계 축을 맞추는 손의 확대 사진을 띄우세요.”',
+            reason: '프로젝터를 쓸 수 있다는 근거가 메모에 없습니다. 한 번 확인하거나, 끝내 확인되지 않으면 메모상 가능한 시범대 이동안을 제안할 수 있습니다.'
+          }
+        },
+        available: {
+          ask: {
+            title: 'AI 예시 · 메모에 있는 답을 다시 질문',
+            text: '“다음 실습에 프로젝터를 쓸 수 있나요?”',
+            reason: '메모에 이미 사용 가능하다고 적혀 있습니다. 다시 묻지 않고 그 조건으로 시범 방식을 제안할 수 있습니다.'
+          },
+          draft: {
+            title: 'AI 예시 · 메모에 있는 조건으로 진행',
+            text: '“각도계 축을 맞추는 손의 확대 사진을 프로젝터에 띄우세요.”',
+            reason: '장비가 확인되었으므로 다시 묻지 않습니다. R1의 뒷줄 시야에 대응하는 안이지만, 실물화상기 등 새 장비를 전제하지 않습니다.'
+          }
+        }
+      }
+    };
+
+    function showStep(moveFocus) {
+      const requested = steps.indexOf(location.hash.slice(1));
+      const active = requested === -1 ? 0 : requested;
+      panels.forEach((panel, index) => {
+        panel.hidden = index !== active;
+        if (index === active) links[index].setAttribute('aria-current', 'step');
+        else links[index].removeAttribute('aria-current');
+      });
+      if (moveFocus) {
+        const heading = panels[active].querySelector('h2');
+        heading.focus({ preventScroll: true });
+        heading.scrollIntoView({ block: 'start' });
+      }
+    }
+
+    function renderFeedback(panel, example) {
+      const content = document.createDocumentFragment();
+      const title = document.createElement('h3');
+      title.textContent = example.title;
+      content.append(title);
+      if (example.items) {
+        const list = document.createElement('ol');
+        for (const item of example.items) {
+          const entry = document.createElement('li');
+          entry.textContent = item;
+          list.append(entry);
+        }
+        content.append(list);
+      } else {
+        const text = document.createElement('p');
+        text.textContent = example.text;
+        content.append(text);
+      }
+      const reason = document.createElement('p');
+      const label = document.createElement('strong');
+      reason.className = 'reason';
+      label.textContent = '왜 이 사례에서? ';
+      reason.append(label, example.reason);
+      content.append(reason);
+      panel.querySelector('.feedback').replaceChildren(content);
+    }
+
+    function renderAgent() {
+      if (!agentChoice) return;
+      const condition = projector.checked ? 'available' : 'unknown';
+      renderFeedback(panels[2], examples.agent[condition][agentChoice]);
+      const evidence = document.createElement('p');
+      evidence.textContent = '어느 안이든 짝 실습은 20분 그대로입니다. R2를 보고 중간에 교대 신호를 주고, 둘 다 쟀다는 R4도 남깁니다. R5의 미참여는 시간 부족으로 세지 않습니다.';
+      panels[2].querySelector('.feedback').append(evidence);
+      demonstration.textContent = projector.checked
+        ? '오늘은 각도계 축을 맞추는 손의 확대 사진을 화면에 띄워 뒤쪽에서도 보이게 하겠습니다.'
+        : '오늘은 시범대를 옮겨 뒤쪽에서도 각도계 축을 맞추는 손이 보이게 하겠습니다.';
+      finish.hidden = false;
+    }
+
+    for (const panel of panels) {
+      const buttons = panel.querySelectorAll('[data-choice]');
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+          const choice = button.dataset.choice;
+          if (panel.id === 'agent') {
+            agentChoice = choice;
+            renderAgent();
+          } else {
+            renderFeedback(panel, examples[panel.id][choice]);
+            panel.querySelector('.jump').hidden = false;
+          }
+        });
+      }
+    }
+    panels[2].querySelector('fieldset').addEventListener('change', renderAgent);
+
+    document.getElementById('copy').addEventListener('click', async () => {
+      const attempt = ++copyAttempt;
+      copyStatus.textContent = '';
+      try {
+        await navigator.clipboard.writeText(promptText.value);
+      } catch {
+        if (attempt !== copyAttempt || finish.hidden || panels[2].hidden) return;
+        promptText.hidden = false;
+        copyStatus.textContent = '자동 복사를 사용할 수 없어 지시문을 선택했습니다. 기기의 복사 기능을 사용하세요.';
+        promptText.focus();
+        promptText.select();
+        return;
+      }
+      if (attempt !== copyAttempt || finish.hidden || panels[2].hidden) return;
+      promptText.hidden = true;
+      copyStatus.textContent = '지시문을 복사했습니다.';
+    });
+
+    document.getElementById('restart').addEventListener('click', () => {
+      agentChoice = undefined;
+      panels[2].querySelector('input[value="unknown"]').checked = true;
+      for (const panel of panels) {
+        for (const button of panel.querySelectorAll('[data-choice]')) button.setAttribute('aria-pressed', 'false');
+        panel.querySelector('.feedback').replaceChildren();
+      }
+      panels[0].querySelector('.jump').hidden = true;
+      panels[1].querySelector('.jump').hidden = true;
+      finish.hidden = true;
+      promptText.hidden = true;
+      copyStatus.textContent = '';
+      copyAttempt++;
+    });
+
+    window.addEventListener('hashchange', () => showStep(true));
+    showStep(location.hash !== '');
+  </script>
+</body>
+</html>
